@@ -35,11 +35,16 @@ export function subscribeToNotes(uid: string, callback: (notes: Note[]) => void)
   })
 }
 
-export async function createNote(uid: string, displayName: string, photoURL: string | null): Promise<string> {
+export async function createNote(
+  uid: string,
+  displayName: string,
+  photoURL: string | null,
+  options?: { title?: string; isCollaborative?: boolean }
+): Promise<string> {
   const ref = await addDoc(collection(db, "notes"), {
-    title: "",
+    title: options?.title ?? "",
     contentSnapshot: "",
-    isCollaborative: false,
+    isCollaborative: options?.isCollaborative ?? false,
     ownerId: uid,
     members: {
       [uid]: { role: "owner", displayName, photoURL, joinedAt: serverTimestamp() },

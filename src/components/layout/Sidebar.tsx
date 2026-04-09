@@ -4,7 +4,8 @@ import { useState } from "react"
 import { useRouter, useParams } from "next/navigation"
 import { signOut } from "firebase/auth"
 import { auth } from "@/lib/firebase/client"
-import { createNote, togglePin, archiveNote } from "@/lib/firestore/notes"
+import { togglePin, archiveNote } from "@/lib/firestore/notes"
+import CreateNoteDialog from "@/components/notes/CreateNoteDialog"
 import { useNotes } from "@/lib/hooks/useNotes"
 import { formatRelativeTime } from "@/lib/utils/time"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -24,6 +25,7 @@ export default function Sidebar({ uid, displayName, photoURL, onClose }: Sidebar
   const activeNoteId = params?.noteId as string | undefined
   const { notes, loading } = useNotes(uid)
   const [search, setSearch] = useState("")
+  const [dialogOpen, setDialogOpen] = useState(false)
 
   const filtered = notes.filter((n) =>
     n.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -33,9 +35,13 @@ export default function Sidebar({ uid, displayName, photoURL, onClose }: Sidebar
   const pinned = filtered.filter((n) => n.isPinned)
   const regular = filtered.filter((n) => !n.isPinned)
 
-  async function handleNew() {
-    const id = await createNote(uid, displayName, photoURL)
-    router.push(`/notes/${id}`)
+  function handleNew() {
+    setDialogOpen(true)
+  }
+
+  function handleNoteCreated(noteId: string) {
+    setDialogOpen(false)
+    router.push(`/notes/${noteId}`)
     onClose?.()
   }
 
@@ -175,6 +181,15 @@ export default function Sidebar({ uid, displayName, photoURL, onClose }: Sidebar
           </>
         )}
       </div>
+
+      <CreateNoteDialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        uid={uid}
+        displayName={displayName}
+        photoURL={photoURL}
+        onCreated={handleNoteCreated}
+      />
 
       {/* Footer */}
       <div className="p-3 border-t border-gray-100">

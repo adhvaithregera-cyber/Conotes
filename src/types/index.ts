@@ -33,6 +33,12 @@ export interface NoteContent {
   updatedAt: number
 }
 
+export interface CanvasData {
+  elements: unknown[]
+  appState: unknown
+  updatedAt: number
+}
+
 export type InviteMethod = "email" | "sms" | "link"
 export type InviteType = "one-time" | "permanent"
 
